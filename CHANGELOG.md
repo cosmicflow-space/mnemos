@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.3] - 2026-12-02
+
 ### Security
 - **Dependencies refreshed within their declared ranges; known advisories drop from 82 to 34, with every critical one in the running app cleared.** The lockfile pinned `next` 15.5.18, which carries three critical advisories (Server Actions denial of service and two server-side request forgery paths); it now resolves to 15.5.29, and `next` / `mammoth` declare those patched versions as their minimum so no install can resolve lower. The same refresh picks up fixes for the `.docx` XML parser, `brace-expansion`, `browserslist`, `form-data`, `ws`, and more. No API or behaviour changes; verified with a clean install, the full lint/typecheck/test gate, a production build, and a live ingest + query on Node 22 and 26.
 - **What remains, and why it is not in this release.** The test runner (`vitest` 2) and its `vite` / `tinypool` chain need a major upgrade; they run only in development and the Vitest UI server is never started. `zod` 3 has a memory-exhaustion advisory fixed only in zod 4, which needs a migration of the API routes' validation. Both are planned as their own changes. `sharp` (loaded by the embedding library) and `protobufjs` (its WebAssembly backend) are loaded but their vulnerable operations never run: Mnemos only embeds text, and on Node the native ONNX backend is used.
