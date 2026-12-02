@@ -92,7 +92,7 @@ class CodexChatProvider implements ChatProvider {
     }
     this.client = new Codex(apiKey ? { apiKey } : {});
     // The Codex agent can read files in its working directory. Mnemos's
-    // invariant is that frontier models only ever see retrieved chunks, so
+    // invariant is that frontier models only ever see the assembled prompt, so
     // every turn runs in a dedicated EMPTY directory — never the server cwd.
     this.workdir = join(
       process.env.MNEMOS_STATE_DIR ?? join(homedir(), ".mnemos"),

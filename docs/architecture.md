@@ -31,7 +31,7 @@ The architecture writeup also publishes to:
    SQLite + sqlite-vec at ~/.mnemos/mnemos.db
 ```
 
-**Trust model**: Single operator, single machine. Bearer token auth, default bind 127.0.0.1, explicit source registration for ingestion scope, read-only by default, frontier LLMs only see retrieved chunks.
+**Trust model**: Single operator, single machine. Bearer token auth, default bind 127.0.0.1, explicit source registration for ingestion scope, read-only by default, frontier LLMs only see the assembled prompt (question, recent conversation, retrieved chunks) — never raw documents.
 
 **Stack**: TypeScript + Next.js 15 + React 19 + Tailwind v4 + sqlite-vec + better-sqlite3 + Anthropic/OpenAI/Ollama providers (Gemini + node-llama-cpp scaffolded, planned).
 

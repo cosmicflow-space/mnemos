@@ -2,7 +2,7 @@
 
 # Mnemos
 
-**Personal RAG. Local-first. Drop a folder, ask a question.**
+**Find anything in your files and chat with them, from your desk or your phone. Runs on your own computer, private by default.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node: 22+](https://img.shields.io/badge/Node-22%2B-339933.svg)](https://nodejs.org/)
@@ -13,17 +13,57 @@ Built by **[Sam Muthu](https://sammuthu.com)** · [Read the project write-up →
 
 </div>
 
-Mnemos is a personal RAG (retrieval-augmented generation) system that defaults to **100% local** — embeddings on your machine, chat on your machine, zero external inference calls. Drop a folder of documents, ask questions in plain English, get answers with citations to your own files. The audit log captures every query for transparency; in the default install, **query audit events record the local chat provider (`ollama`)** and **ingest events stay local but don't carry a provider field** — no external-provider call is ever recorded.
+## The problem
 
-If you choose to add a frontier LLM (Anthropic Claude or OpenAI today; Gemini planned), mnemos sends only the retrieved chunks — never raw files — and the audit log records the provider, model, retrieved chunk IDs, prompt-token estimate, and latency for each external request. Plugins are opt-in, not required. **Personal RAG means personal RAG. Privacy is the default.**
+You know the answer is in a file somewhere: a lease, an insurance policy, last year's tax form, a product manual, meeting notes. You don't remember the file's name, your computer's search only matches exact words, and right now you're not even at your desk.
 
-Built from scratch in TypeScript + Next.js. Opinionated single-pane UI — no drag-and-drop canvas, one strong default per pipeline stage, plug your own providers via a versioned SDK.
+AI chat can answer questions about documents, but usually only after you upload them to someone else's servers. For your personal and financial paperwork, that is a lot to hand over just to find one number.
+
+**What if you could find anything on your computer, from any of your files, and chat with them from your phone — while your files stay on your computer?**
+
+That is Mnemos. It answers questions from your own documents, shows the source passages behind each answer, and runs on your own computer. By default, nothing leaves it.
 
 <p align="center">
   <img src="docs/demo/hero.gif" alt="Mnemos — cited answers from your own files, on your desktop and from your phone" width="900"/>
   <br/>
-  <em>One brain, two surfaces: ask on your desktop, or from your phone via a private Telegram bot — every answer cited to your own files. 100% local by default. (Shown in the Cosmic dark theme; the app opens in <strong>Zen-Light</strong> by default — see <a href="#light-or-dark--your-call">Light or dark</a>.)</em>
+  <em>One brain, two surfaces: ask on your desktop, or from your phone via a private Telegram bot — answers show their sources in your own files. 100% local by default. (Shown in the Cosmic dark theme; the app opens in <strong>Zen-Light</strong> by default — see <a href="#light-or-dark--your-call">Light or dark</a>.)</em>
 </p>
+
+## How it works
+
+1. **Point it at a folder.** Mnemos reads PDFs, Word, Excel, Markdown, plain text, code, and images (text in images and scanned PDFs is read with OCR; scanned PDFs need [poppler](https://poppler.freedesktop.org/) installed, and OCR reads their first 20 pages), and builds a search index in one SQLite file on your computer. It only reads; it never changes your files.
+2. **Ask in plain English.** It finds the passages that match the *meaning* of your question, not just its words, and a model running on your computer (through [Ollama](https://ollama.com)) writes the answer. The model is asked to cite the passages it was given, and the app lists them as sources.
+3. **Ask from your phone.** Pair a private Telegram bot. Your computer still does all the work; your phone sends questions and receives answers through Telegram.
+
+## What you get
+
+| | |
+|---|---|
+| **Private by default** | Search and answers run on your machine. No account and no API key. |
+| **Answers you can check** | Answers from your files list their sources: the file, its date, and the passages the model was given. |
+| **Phone access, no open ports** | Your computer connects out to Telegram; the bot answers only your paired phone. |
+| **Find a file you half-remember** | `/do fs` finds it by a fuzzy name, `/do rag` adds it, `/focus` chats with just that file. |
+| **A stronger model when you choose** | Pick Claude, GPT, or Gemini in settings, or for one message by starting it with `+`. It receives text excerpts, never your original files, and each call is logged. |
+| **One file, your machine** | Your index, chats, and audit log live in one SQLite file, `~/.mnemos/mnemos.db`. Runs on macOS, Linux, and Windows. |
+
+## What leaves your computer, exactly
+
+"Private" should be something you can check, so here is what leaves your computer in each mode:
+
+| When you… | What leaves your computer |
+|---|---|
+| Ask on your computer with the default local model | **Nothing.** (The models are downloaded once, on first use.) |
+| Ask from your phone | Your messages and the bot's replies pass through Telegram's servers: questions, answers, command results, the names of cited files, and file paths returned by commands such as `/do fs`, plus normal bot metadata (chat IDs, your Telegram name, typing status). If a cloud model is selected, the next row applies too. |
+| Use Claude, GPT, or Gemini (chosen in settings, or per message with `+` / `!!`) | Sent to the provider you chose: your question, the last few turns of the conversation, and the text excerpts that matched, each labelled with its file path and date. With `/focus` on a small file, that file's full extracted text. The prompt can also carry instructions, other file details (type, size, position), a previously verified answer, and, for questions about your library itself, file counts and up to five folder paths. `!!` adds no new excerpts, but still sends the recent conversation. |
+| Anything | **Your original files: never.** Mnemos only reads them. |
+
+## Under the hood
+
+Mnemos is a personal RAG (retrieval-augmented generation) system that defaults to **100% local** — embeddings on your machine, chat on your machine, zero external inference calls. The audit log captures every query for transparency; in the default install, **query audit events record the local chat provider (`ollama`)** and **ingest events stay local but don't carry a provider field** — no external-provider call is ever recorded.
+
+If you choose to add a frontier LLM (Anthropic Claude, OpenAI, Google Gemini, or your ChatGPT plan via the Codex provider), mnemos sends the prompt it assembled — mainly your question, recent conversation, and the retrieved chunks with their file metadata (see [What leaves your computer](#what-leaves-your-computer-exactly)) — never raw files, and the audit log records the provider, model, retrieved chunk IDs, prompt-token estimate, and latency for each external request. Plugins are opt-in, not required. **Personal RAG means personal RAG. Privacy is the default.**
+
+Built from scratch in TypeScript + Next.js. Opinionated single-pane UI — no drag-and-drop canvas, one strong default per pipeline stage, plug your own providers via a versioned SDK.
 
 ## Quick start
 
@@ -72,8 +112,8 @@ Prefer Docker? `docker compose up -d`. Prefer manual? `pnpm install && pnpm dev`
       <p align="center"><sub><strong>3. Add a source</strong> — <strong>Browse</strong> to a folder/file (or paste a path; it's validated). Read-only. Mnemos shows an estimate, then indexes <strong>smallest-first</strong> so answers appear in seconds — and can <strong>defer large files to a background pass</strong>. Chunked + embedded locally (BGE-small), with per-source incremental re-scan.</sub></p>
     </td>
     <td width="50%">
-      <img src="docs/screenshots/06-citations-multiformat.png" alt="Mnemos citations — the exact source chunks an answer drew from" />
-      <p align="center"><sub><strong>4. Trace every claim</strong> — each answer's <em>Sources</em> opens the exact files it drew from, across formats (.md, .txt, .pdf), with chunk counts. Click a path to copy it. No black-box answers.</sub></p>
+      <img src="docs/screenshots/06-citations-multiformat.png" alt="Mnemos citations — the source chunks an answer was given" />
+      <p align="center"><sub><strong>4. Check the sources</strong> — each answer's <em>Sources</em> lists the files and passages the model was given, across formats (.md, .txt, .pdf), with chunk counts. Click a path to copy it. No black-box answers.</sub></p>
     </td>
   </tr>
 </table>
@@ -112,8 +152,8 @@ Your personal RAG runs on your computer — but you don't have to be *at* your c
 
 - **No public server, nothing exposed.** Mnemos *reaches out* to Telegram (long polling), so it works behind your home NAT with no port-forwarding, no tunnel, no public IP — the same outbound-only posture as everything else.
 - **Private by default.** The bot answers **only you**. You pair your phone once with a single-use code from the UI; any other chat is ignored. Direct messages only — never groups.
-- **Your documents stay home.** Only the question and answer pass through Telegram (and whichever model you've configured). Files never leave the machine.
-- **Uses your configured model.** Local Ollama by default, or Claude/GPT if you've set one (Gemini planned) — the bot mirrors your choice.
+- **Your documents stay home.** Telegram carries only your messages and the bot's replies: questions, answers, command results, and the names of cited files. The model you've configured receives the same prompt it would on the web. The files themselves never leave the machine.
+- **Uses your configured model.** Local Ollama by default, or Claude/GPT/Gemini if you've set one — the bot mirrors your choice.
 
 Set it up in **Settings → 📲 Telegram** (there's a built-in [step-by-step guide](apps/web/app/telegram-guide/page.tsx) for anyone new to Telegram bots). The catch, by design: your computer must be awake with Mnemos running for the bot to reply.
 
@@ -203,8 +243,8 @@ The default install IS this tier. `node setup.mjs` defaults to Ollama (the recom
 
 ### Tier 2 — Hybrid (opt-in, per-question or per-session)
 - **Embeddings**: local default (or external if you switch)
-- **Chat**: Claude or GPT — you pick, you provide auth (Gemini planned)
-- **Network**: only retrieved chunks (~500–2k tokens) cross the boundary. Never raw files. Never your full corpus.
+- **Chat**: Claude, GPT, or Gemini — you pick, you provide the API key; or your ChatGPT plan via the Codex provider (no per-token cost)
+- **Network**: the assembled prompt crosses the boundary — your question, the last few conversation turns, and the retrieved chunks (~500–2k tokens) labelled with file path and date; with `/focus` on a small file, its full extracted text. Never raw files. Never your full corpus.
 - **Audit**: provider, model, retrieved chunk IDs, prompt-size estimate, latency, and provider-reported token counts. Capturing the exact request payload is a future goal.
 - **Best for**: frontier-model quality, when you've consciously chosen to share retrieved chunks
 
@@ -215,13 +255,14 @@ Train a small open model on your own corpus. Stays on your machine. Becomes spec
 
 ### Vendor authentication — what mnemos accepts
 
-**API key is the safe, sanctioned method for every external provider.** Mnemos's credential-detection feature scans for first-party CLI OAuth files (`~/.claude/.credentials.json` for Claude Code, `~/.codex/auth.json` for the OpenAI codex CLI), surfaces them in the UI as detected, but marks them **non-importable** with a TOS-explanation note. Reusing those tokens in third-party software is either prohibited (Anthropic) or undocumented (OpenAI).
+**API key is the safe, sanctioned method for external providers — and Mnemos never copies a raw OAuth token.** Mnemos's credential-detection feature scans for first-party CLI OAuth files (`~/.claude/.credentials.json` for Claude Code, `~/.codex/auth.json` for the OpenAI codex CLI), surfaces them in the UI as detected, but never imports the token itself: direct reuse of those tokens in third-party software is either prohibited (Anthropic) or undocumented (OpenAI). The one plan-based path Mnemos offers goes through a vendor's **official SDK** — the Codex provider lets OpenAI's own `@openai/codex-sdk` read your `codex login` session, so no token ever leaves the vendor's tooling.
 
 | Vendor | Sanctioned method | Notes |
 |---|---|---|
 | **Anthropic Claude** | API key only | Anthropic [explicitly prohibits](https://code.claude.com/docs/en/legal-and-compliance) third-party reuse of OAuth tokens from Claude apps. Mnemos detects `~/.claude/.credentials.json` but refuses to import it. |
-| **OpenAI / Codex** | API key only | The first-party `codex` CLI supports OAuth, but OpenAI does not document third-party reuse. Mnemos detects `~/.codex/auth.json` but refuses to import it. |
-| **Google Gemini** | API key only (planned) | Gemini support is planned — the provider is scaffolded but not yet wired; when it lands, Mnemos will accept a Gemini API key. Google's platform also supports OAuth (via user-created OAuth client + `gcloud auth application-default login --client-id-file=client_secret.json`) and ADC via Vertex AI — both tracked but not yet wired. |
+| **OpenAI** | API key | For the direct OpenAI provider. Mnemos detects `~/.codex/auth.json` but never imports the raw token itself — plan-based access goes through the Codex provider below. |
+| **OpenAI Codex** | Official `@openai/codex-sdk` (ChatGPT plan) | With a `codex login` session on the machine, the bundled Codex provider is configured automatically — answers are metered against your plan's rate windows, no per-token billing, and the SDK (not Mnemos) reads the session. Every turn runs in a dedicated empty workdir with a read-only sandbox and web search disabled, so the agent runtime sees only its prompt, never your local files. An optional `CODEX_API_KEY` switches the same provider to metered API billing. |
+| **Google Gemini** | API key (AI Studio) | Wired via the official `@google/genai` SDK — streaming answers with usage metadata and a priced model ladder. Deliberately **not** the Gemini CLI OAuth login: that credential only speaks to Google's private Code Assist endpoint and reusing it outside the CLI violates Google's ToS — the API key is the sanctioned programmatic path. |
 | **Ollama** | No auth needed | Local daemon, fully sovereign. |
 | **llama.cpp** (planned) | No auth needed | Bundled, no daemon, no network. |
 
@@ -230,7 +271,7 @@ Train a small open model on your own corpus. Stays on your machine. Becomes spec
 - **Local-first**: SQLite + sqlite-vec, single file at `~/.mnemos/mnemos.db`. No separate vector database.
 - **Private by default**: Bundled local embeddings (BGE-small ONNX) + local chat (Ollama) means RAG runs without any external inference service. Zero API keys, zero external inference calls, zero data egress after the BGE-small weights are cached on first ingestion ([Offline note](#offline-note) above). External LLM plugins are opt-in if you want frontier-model quality.
 - **Single user**: One person, one machine. Loopback bind by default; LAN binding requires explicit opt-in and bearer-token auth.
-- **Pluggable providers** (wired today): Anthropic, OpenAI, Ollama for chat. Local BGE-small + OpenAI + Ollama for embeddings. Add your own via the plugin SDK. Gemini and bundled `llama.cpp` providers are scaffolded stubs — planned, not yet wired.
+- **Pluggable providers** (wired today): Anthropic, OpenAI, Codex (ChatGPT plan), Gemini, and Ollama for chat. Local BGE-small + OpenAI + Ollama for embeddings. Add your own via the plugin SDK. The bundled `llama.cpp` provider is a scaffolded stub — planned, not yet wired.
 - **Read-only**: Mnemos never modifies your files. Source access is opt-in per folder.
 - **Auditable**: Every `query` event is recorded with chat-provider, model, retrieved chunk IDs, prompt-size estimate, latency, and provider-reported token counts. Every `ingest` event is recorded without a `provider` field (ingest is currently locked to the local embedder). In Tier 1 (local default), `query` events show `provider: "ollama"` (or another local provider) — no external-provider call is ever recorded. Visible in the UI. (Future goals: capture exact request payloads for external calls; add an explicit `external: boolean` flag.)
 - **Safe defaults**: Auto-excludes credentials (`.env`, `*.pem`, `id_rsa*`) and noise (logs, lockfiles, minified bundles). Security excludes are hard-locked even against explicit user opt-in.
@@ -239,7 +280,7 @@ Train a small open model on your own corpus. Stays on your machine. Becomes spec
 - **Per-file metadata**: Each file carries a retrievable metadata chunk, so "how big is X" / "when was X modified" answer reliably even when no content chunk ranks high.
 - **Incremental & self-updating**: Re-ingest skips unchanged files via content-hash comparison; partial-state ingests recover automatically via the `ingest_status` invariant. Sources can **auto re-scan** on a per-source schedule (manual by default — static archives cost zero background CPU; point a changing folder at a faster cadence from a dropdown). A concurrency-safe lease prevents a manual and a background scan from ever colliding.
 - **Verified-answer memory**: Mark a correct answer as verified, and a closely-matching future question gets that confirmed answer injected into the prompt — so even a small local model nails facts it would otherwise fumble. Strict semantic matching, with lazy invalidation when the underlying files change. ([design notes](docs/design-notes/verified-answer-memory.md))
-- **Ask from anywhere**: Pair a private Telegram bot and query your RAG from your phone — outbound-only, default-deny, your files never leave the machine (see [above](#ask-from-your-phone-telegram)).
+- **Ask from anywhere**: Pair a private Telegram bot and query your RAG from your phone — outbound-only, default-deny, your original files never leave the machine (see [above](#ask-from-your-phone-telegram)).
 - **Smart model routing**: a leading `!`/`+` on any message picks whether to search your files and which model (local or frontier) answers — switchable per message, from web or phone. See [Smart model routing](#smart-model-routing--switch-models-with-one-character).
 - **Usage & cost visibility**: `/cost` reports estimated frontier spend (total, by model, priciest/longest session). See [Usage & cost visibility](#usage--cost-visibility).
 
@@ -252,7 +293,7 @@ Train a small open model on your own corpus. Stays on your machine. Becomes spec
 
 ## Status
 
-Active development — **v0.16**. The core (local-first RAG, audit, atomic ingestion, cross-OS install) has been stable since v0.1; releases since then have added single-file sources, per-file metadata, automatic re-scan, verified-answer memory, the Telegram remote channel, Word/Excel/image-OCR ingestion, a server-powered folder picker, pausable/resumable ingestion, worker-thread embedding (no UI freeze during ingest), a model picker that ranks your local models by measured speed + accuracy, [smart prefix model routing](#smart-model-routing--switch-models-with-one-character), and `/cost` spend visibility. Track every release in [CHANGELOG.md](CHANGELOG.md).
+Active development — **v0.21**. The core (local-first RAG, audit, atomic ingestion, cross-OS install) has been stable since v0.1; releases since then have added single-file sources, per-file metadata, automatic re-scan, verified-answer memory, the Telegram remote channel, Word/Excel/image-OCR ingestion, a server-powered folder picker, pausable/resumable ingestion, worker-thread embedding (no UI freeze during ingest), a model picker that ranks your local models by measured speed + accuracy, [smart prefix model routing](#smart-model-routing--switch-models-with-one-character), `/cost` spend visibility, the [find → add → focus workflow](#find-it-add-it-chat-with-it--do--focus) with one conversation shared across phone and browser, Codex (ChatGPT plan) and Gemini chat providers, and the Zen-Light theme. Track every release in [CHANGELOG.md](CHANGELOG.md).
 
 ## Architecture
 
@@ -270,7 +311,8 @@ mnemos/
     ├── embed-local/       # EmbeddingProvider (bundled, default — BGE-small via ONNX)
     ├── anthropic/         # ChatProvider (Claude)
     ├── openai/            # ChatProvider + EmbeddingProvider
-    ├── gemini/            # ChatProvider (stub — planned)
+    ├── codex/             # ChatProvider (ChatGPT plan via the official Codex SDK)
+    ├── gemini/            # ChatProvider (Gemini via AI Studio API key)
     ├── ollama/            # ChatProvider + EmbeddingProvider (host-local)
     ├── llama-cpp/         # ChatProvider + EmbeddingProvider (stub — planned)
     ├── loader-pdf/        # DocumentLoader (PDF)
@@ -293,7 +335,7 @@ Mnemos uses a **single-user trust model** — one person on one machine, not a m
 - The API is bound to 127.0.0.1 by default and trusts loopback callers (anyone reaching the loopback interface is already on the user's own machine). Binding to LAN (`MNEMOS_BIND=lan`) switches enforcement on and requires `Authorization: Bearer <token>` on every `/api/*` request, matching the auto-generated token at `~/.mnemos/auth.key`.
 - Installed plugins are part of the trusted base (documented)
 - Source access requires explicit registration (`mnemos source add <path>`)
-- Frontier LLMs (Tier 2 only) see only retrieved chunks, never raw files
+- Frontier LLMs (Tier 2 only) see only the assembled prompt (question, recent conversation, retrieved chunks with file metadata), never raw files
 - The audit log captures provider, model, retrieved chunk IDs, prompt-size estimate, latency, and provider-reported token counts for every query — local and external. Capturing the exact request payload for external calls is a future goal.
 - Audit data lives in the `audit_event` table inside `~/.mnemos/mnemos.db`. Inspect via `/api/audit` or by querying the SQLite table directly. There is **no** separate `audit.log` file.
 
@@ -324,12 +366,19 @@ That's it. End-to-end on a fresh laptop: usually under 90 seconds for the instal
 - **v0.12** — **more formats: Word (.docx), Excel (.xlsx), and image OCR** (.png/.jpg/.tif/…); a **server-powered folder/file picker** for Add Source; quoted-path fix; credential hard-lock hardening (`.ssh/`/`.gnupg/` + realpath-canonicalized roots); brand refresh (bolder logo + two-tone neuron wordmark)
 - **v0.13** — **worker-thread embedding** — the UI no longer freezes during a large ingest (12–20s hangs → ~25ms)
 - **v0.14** — **a model picker that ranks for you** (local models ordered by speed × accuracy with measured tok/s from your own queries, a ★ recommendation, machine-aware guidance + `ollama pull` suggestions; frontier models show dated pricing) and **smart-auto ingestion** (pre-ingest estimate, smallest-first, defer-large-to-background)
+- **v0.15** — **direct-to-model mode** — prefix a message with `!` to skip retrieval entirely; the audit log now proves *per query, by inspection* whether your files were consulted
+- **v0.16** — **smart prefix routing** (the `!`/`+` sigil families pick retrieval × model tier per message, identical on web and phone), plus `/tips` (input cheatsheet) and `/cost` (estimated frontier spend, computed on-device)
+- **v0.17** — **`/do` — pull files into the index on demand**, capability-by-catalog: user-authored verb scripts (`/do fs` finds files by name, `/do rag` adds your picks), validated arguments with no shell ever constructed from input, and a proof-of-human **PIN** gating writes; verbs are cross-platform (macOS/Linux/Windows)
+- **v0.18** — **File Focus Mode** (`/focus` scopes the chat to one document, `/done` exits), fuzzy any-order `/do fs` matching, **on-demand OCR for scanned PDFs** (three-tier extractor: pdf-parse → pdftotext → tesseract), and `/reindex` for files that previously yielded no text
+- **v0.19** — **the find → add → focus → chat workflow lands in the web UI** (same commands and PIN gate as the bot), and **one conversation continues across phone and browser** — shared session state, Telegram threads in the web sidebar, a "Continue on phone" control
+- **v0.20** — **two new chat providers**: **Codex** (answer with your ChatGPT plan via the official SDK — no API key) and **Gemini** (AI Studio API key, streaming + priced model ladder); the calm **Zen-Light theme** (now the default) with a floating theme switcher; a frontier-pricing accuracy pass across all providers
+- **v0.21** — **`/do dev clear`** — a one-line clean-slate reset for demos (two-step confirm; never touches your files on disk, credentials, PIN, or Telegram pairing); fresh-clone reliability fixes (native SQLite modules under Turbopack; one prebuilt SQLite binary that works on Node 22, 24, and 26)
 
 **Foundations (v0.1–v0.4):** single-folder RAG, BYO API key, audit log, atomic ingestion, smart-default file exclusions, credential auto-detection, bearer-token auth (loopback bypass), cross-OS install via `setup.mjs`, in-chat onboarding, per-model cost tracking, rich Markdown output, light/dark theme.
 
 **Directions we're exploring** *(ideas, not promises — community input very welcome):*
-- **Even more file types** — audio/video (local speech-to-text), HEIC, scanned-PDF OCR (needs a PDF→raster step), and vision-model *description* of images (beyond today's text-OCR). Word, Excel, and image text-OCR already ship (v0.12). Recognized-but-not-yet-ingested types (HEIC, audio, video, email) are surfaced in the scan UI as politely deferred rather than silently ignored.
-- **Better answers** — cross-encoder reranking of retrieved chunks; Gemini + bundled `llama.cpp` providers fully wired.
+- **Even more file types** — audio/video (local speech-to-text), HEIC, and vision-model *description* of images (beyond today's text-OCR). Word, Excel, and image text-OCR ship since v0.12; scanned-PDF OCR since v0.18. Recognized-but-not-yet-ingested types (HEIC, audio, video, email) are surfaced in the scan UI as politely deferred rather than silently ignored.
+- **Better answers** — cross-encoder reranking of retrieved chunks; the bundled `llama.cpp` provider fully wired.
 - **Easier installs** — npm global install, native macOS/Linux installers.
 - **More places to ask from** — WhatsApp (pending a local-first-friendly API path), email ingestion.
 

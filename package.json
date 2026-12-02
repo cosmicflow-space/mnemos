@@ -2,7 +2,7 @@
   "name": "mnemos-monorepo",
   "version": "0.21.2",
   "private": true,
-  "description": "Personal RAG. Local-first. Drop a folder, ask a question.",
+  "description": "Find anything in your files and chat with them, from your desk or your phone. Runs on your own computer, private by default.",
   "homepage": "https://github.com/cosmicflow-space/mnemos",
   "repository": {
     "type": "git",

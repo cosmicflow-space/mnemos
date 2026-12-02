@@ -34,7 +34,7 @@ Telegraph style — root rules only. No scoped `AGENTS.md` files exist yet; if o
 - **No drag-and-drop UI.** Opinionated single-pane chat with folders + inspector. If you're tempted to add a flow builder, reject and document.
 - **Single SQLite file holds everything.** Chunks, vectors (via sqlite-vec), credentials (encrypted), chat history, audit. No separate stores.
 - **Read-only by default.** Mnemos never writes to user folders. Period.
-- **Frontier LLMs only see retrieved chunks.** Never raw documents. Audit log records provider, model, retrieved chunk IDs, prompt-size estimate, latency, and provider-reported token counts per query. Capturing the exact payload is a future goal.
+- **Frontier LLMs only see the assembled prompt** — mainly the question, recent conversation, and retrieved chunks with their file metadata (README "What leaves your computer" lists every part). Never raw documents. Audit log records provider, model, retrieved chunk IDs, prompt-size estimate, latency, and provider-reported token counts per query. Capturing the exact payload is a future goal.
 - **Bundled plugins register statically.** Adding one = add a static import to the `BUNDLED_PLUGINS` array in `packages/core/src/registry.ts`. Dynamic `mnemos-plugin-*` discovery is a future goal.
 - **Embedding dimension is a cross-file contract.** `MNEMOS_EMBEDDING_DIM` (registry.ts) must equal the `vec_chunk` dimension in `packages/db/src/schema.sql` (384 today). Change one, change both, or vectors mismatch silently.
 

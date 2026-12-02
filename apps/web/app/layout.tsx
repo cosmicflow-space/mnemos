@@ -8,7 +8,7 @@ const themeInit = `(function(){try{var t=localStorage.getItem('mnemos.theme');va
 
 export const metadata: Metadata = {
   title: "Mnemos — Personal RAG",
-  description: "Drop a folder, ask a question. Local-first personal RAG.",
+  description: "Find anything in your files and chat with them, from your desk or your phone. Runs on your own computer, private by default.",
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
@@ -17,13 +17,13 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Mnemos — Personal RAG",
-    description: "Drop a folder, ask a question. Local-first personal RAG.",
+    description: "Find anything in your files and chat with them, from your desk or your phone. Runs on your own computer, private by default.",
     images: ["/logo.svg"],
   },
   twitter: {
     card: "summary",
     title: "Mnemos — Personal RAG",
-    description: "Drop a folder, ask a question. Local-first personal RAG.",
+    description: "Find anything in your files and chat with them, from your desk or your phone. Runs on your own computer, private by default.",
     images: ["/logo.svg"],
   },
 };

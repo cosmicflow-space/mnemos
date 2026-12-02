@@ -2183,7 +2183,8 @@ function SourcesPanel({
 }
 
 /** "Data sent" panel: the privacy audit — exactly which chunks went to the
- * model (never raw files), framed local vs external. */
+ * model (never raw files) alongside the question and recent conversation,
+ * framed local vs external. */
 function DataSentPanel({
   chunks,
   loading,
@@ -2220,8 +2221,9 @@ function DataSentPanel({
         ) : (
           <>
             📤 Sent to <span className="font-medium">{provider}</span>
-            {model ? ` (${model})` : ""}. Only the retrieved chunks below were
-            sent — <span className="font-medium">never your raw files</span>.
+            {model ? ` (${model})` : ""}: a prompt built from your question, recent
+            conversation, and the retrieved chunks below (with their file details) —{" "}
+            <span className="font-medium">never your raw files</span>.
             {typeof tokensIn === "number" && tokensIn > 0
               ? ` ~${tokensIn} input tokens.`
               : ""}

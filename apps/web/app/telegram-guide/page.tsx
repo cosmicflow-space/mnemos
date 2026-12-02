@@ -73,7 +73,7 @@ export default function TelegramGuidePage() {
         <p className="text-sm text-muted mb-6 leading-relaxed">
           You&apos;ll create a private Telegram bot and pair it with your Mnemos. Then you can
           message it like a contact and get answers from your own documents — your files never
-          leave your computer; only the question and answer pass through Telegram. The whole
+          leave your computer; Telegram carries only your messages and the bot&apos;s replies. The whole
           setup takes about 3 minutes, even if you&apos;ve never made a bot before.
         </p>
 

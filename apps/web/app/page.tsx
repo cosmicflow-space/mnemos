@@ -18,7 +18,7 @@ export default function HomePage() {
           <Wordmark />
         </h1>
         <p className="text-xl text-muted">
-          Personal RAG. Local-first. Drop a folder, ask a question.
+          Find anything in your files and chat with them — from your desk or your phone.
         </p>
         <div className="rounded-lg border border-line bg-surface p-6 text-left aurora-card">
           <p className="text-sm text-muted mb-2">Local-first personal RAG · MIT</p>
