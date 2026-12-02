@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **The last critical advisories are gone: zod 4 and Vitest 5.** `zod` moves from 3.25 to 4.6.7, which fixes a memory-exhaustion advisory in request validation (zod 3 has no patched release). Every API route keeps the same schemas and the same `400 invalid_request` responses (now built with zod 4's own `z.flattenError` and `z.url`, so no deprecated calls remain); `packages/core` no longer declares zod, which it never imported. The test runner moves from Vitest 2.1 to 5.1.2 (with `vite` 7 as its now-separate peer), clearing the critical `vitest` / `tinypool` advisories and the `vite` / `esbuild` chain. `pnpm audit` drops from 34 advisories to 18, with none critical; the remaining four packages (`postcss` pinned by Next at build time; `sharp`, `protobufjs`, and `uuid` deep inside the embedding and Excel libraries) are not exercised by Mnemos, as described in 0.21.3. **Mnemos now requires Node 22.12 or newer** (Vitest 5's minimum); `engines`, the installer check, and the docs all say so, so an older Node 22 fails at setup with a clear message instead of later in the test run.
+
 ## [0.21.3] - 2026-12-02
 
 ### Security

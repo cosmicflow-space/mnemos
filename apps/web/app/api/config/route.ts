@@ -17,7 +17,7 @@ hydrateProcessEnv();
 const SaveRequest = z.object({
   provider: z.enum(PROVIDER_IDS as [ProviderId, ...ProviderId[]]),
   apiKey: z.string().optional(),
-  ollamaBaseUrl: z.string().url().optional(),
+  ollamaBaseUrl: z.url().optional(),
   ollamaModel: z.string().optional(),
   model: z.string().max(200).optional(),
 });
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
   const parsed = SaveRequest.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "invalid_request", details: parsed.error.flatten() },
+      { error: "invalid_request", details: z.flattenError(parsed.error) },
       { status: 400 },
     );
   }

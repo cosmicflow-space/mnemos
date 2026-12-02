@@ -5,7 +5,7 @@
 **Find anything in your files and chat with them, from your desk or your phone. Runs on your own computer, private by default.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Node: 22+](https://img.shields.io/badge/Node-22%2B-339933.svg)](https://nodejs.org/)
+[![Node: 22.12+](https://img.shields.io/badge/Node-22.12%2B-339933.svg)](https://nodejs.org/)
 [![Status: v0.21](https://img.shields.io/badge/Status-v0.21-cyan.svg)](CHANGELOG.md)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-cyan.svg)](CONTRIBUTING.md)
 
@@ -67,7 +67,7 @@ Built from scratch in TypeScript + Next.js. Opinionated single-pane UI — no dr
 
 ## Quick start
 
-The only prerequisite is **Node 22+** ([nodejs.org](https://nodejs.org/) if you don't have it).
+The only prerequisite is **Node 22.12+** ([nodejs.org](https://nodejs.org/) if you don't have it).
 
 ```bash
 git clone https://github.com/cosmicflow-space/mnemos.git

@@ -91,7 +91,7 @@ export async function POST(req: Request) {
   const parsed = QueryRequest.safeParse(body);
   if (!parsed.success) {
     return Response.json(
-      { error: "invalid_request", details: parsed.error.flatten() },
+      { error: "invalid_request", details: z.flattenError(parsed.error) },
       { status: 400 },
     );
   }

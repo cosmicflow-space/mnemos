@@ -48,7 +48,7 @@ Telegraph style — root rules only. No scoped `AGENTS.md` files exist yet; if o
 
 ## Commands
 
-- Runtime: Node 22+. Package manager: pnpm 9+.
+- Runtime: Node 22.12+. Package manager: pnpm 9+.
 - First-time bootstrap (cross-OS, Node-only prereq): `node setup.mjs` — parses `INSTALL.md`, detects OS, prompts before fixing anything.
 - Install: `pnpm install`
 - Dev: `pnpm dev` (Next.js + watch). Binds `127.0.0.1:3030`. Override with `MNEMOS_BIND=lan` (or `0.0.0.0`) and `MNEMOS_PORT`.

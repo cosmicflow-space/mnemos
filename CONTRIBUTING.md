@@ -17,7 +17,7 @@ cd mnemos
 node setup.mjs   # cross-OS bootstrap; falls back to pnpm install + pnpm dev
 ```
 
-Requires Node 22+. The bootstrap installs pnpm via corepack and walks you through provider configuration. See [`INSTALL.md`](INSTALL.md) for the full playbook.
+Requires Node 22.12+. The bootstrap installs pnpm via corepack and walks you through provider configuration. See [`INSTALL.md`](INSTALL.md) for the full playbook.
 
 ## Tests
 

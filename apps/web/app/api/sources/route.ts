@@ -25,7 +25,7 @@ const watchIntervalSchema = z
   .int()
   .min(0)
   .refine((v) => v === 0 || v >= 60_000, {
-    message: "watchIntervalMs must be 0 (manual) or at least 60000",
+    error: "watchIntervalMs must be 0 (manual) or at least 60000",
   });
 
 const AddRequest = z.object({
@@ -115,7 +115,7 @@ export async function POST(req: Request) {
   const parsed = AddRequest.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "invalid_request", details: parsed.error.flatten() },
+      { error: "invalid_request", details: z.flattenError(parsed.error) },
       { status: 400 },
     );
   }
@@ -198,7 +198,7 @@ export async function PATCH(req: Request) {
   const parsed = PatchRequest.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "invalid_request", details: parsed.error.flatten() },
+      { error: "invalid_request", details: z.flattenError(parsed.error) },
       { status: 400 },
     );
   }
@@ -242,7 +242,7 @@ export async function DELETE(req: Request) {
   const parsed = RemoveRequest.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "invalid_request", details: parsed.error.flatten() },
+      { error: "invalid_request", details: z.flattenError(parsed.error) },
       { status: 400 },
     );
   }

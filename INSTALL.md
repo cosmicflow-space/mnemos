@@ -6,7 +6,7 @@
 
 ## One-command install
 
-The only prerequisite is **Node 22+** (download from <https://nodejs.org/> if you
+The only prerequisite is **Node 22.12+** (download from <https://nodejs.org/> if you
 don't have it). Then, from the repo root:
 
 ```
@@ -36,10 +36,10 @@ If a fix starts with `sudo`, the installer **prints it but never executes it**
 
 ## Step: node-version
 
-Mnemos needs Node 22 or newer.
+Mnemos needs Node 22.12 or newer.
 
 ```sh check all
-node -e "process.exit(parseInt(process.versions.node, 10) >= 22 ? 0 : 1)"
+node -e "const [a,b]=process.versions.node.split('.').map(Number); process.exit(a > 22 || (a === 22 && b >= 12) ? 0 : 1)"
 ```
 
 ```sh fix darwin

@@ -34,8 +34,7 @@
     "@mnemos/plugin-loader-markdown": "workspace:*",
     "@mnemos/plugin-loader-plaintext": "workspace:*",
     "@mnemos/plugin-loader-web": "workspace:*",
-    "@mnemos/plugin-loader-code": "workspace:*",
-    "zod": "^3.23.0"
+    "@mnemos/plugin-loader-code": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

@@ -2,7 +2,7 @@
 // Mnemos installer.
 //
 // Reads INSTALL.md (the playbook) and runs each step on the current OS.
-// Zero npm dependencies. Only prereq is Node 22+, which is also Mnemos's
+// Zero npm dependencies. Only prereq is Node 22.12+, which is also Mnemos's
 // runtime requirement, so the user installs Node once and is done.
 //
 // Usage:

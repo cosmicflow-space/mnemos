@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   const parsed = ImportRequest.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "invalid_request", details: parsed.error.flatten() },
+      { error: "invalid_request", details: z.flattenError(parsed.error) },
       { status: 400 },
     );
   }
